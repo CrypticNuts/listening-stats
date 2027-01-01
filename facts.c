@@ -22,7 +22,7 @@ static void draw_facts(const app *a, const char *title, bool has_period, const f
         int end = y2_text_sized(a->p, EDGE, y + 11, f->all[i].name, y2_style.dim, Y2_SMALL) + 14;
         int wide = y2_text_width(f->all[i].value, Y2_NORMAL);
         cut_text(a, wide < right - end ? right - wide : end, y + 3, f->all[i].value, right - end, y2_style.text, Y2_NORMAL);
-        y2_fill(a->p, EDGE, y + ROW - 2, width_of(a), 1, FAINT);
+        y2_fill(a->p, EDGE, y + ROW - 2, width_of(a), 1, look->faint);
     }
     draw_rail(a, first, SHOWN, f->count);
     y2_present(a->p);

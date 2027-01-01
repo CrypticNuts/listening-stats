@@ -97,6 +97,6 @@ void draw_cover(const app *a, int x, int y, const play *p, bool large) {
     const uint32_t *pixels = c ? c->pixels : large && song && a->covers.large_song == song ? a->covers.large : NULL;
     y2_size note = large ? Y2_LARGE : Y2_NORMAL;
     if (pixels && *pixels >> 24) { y2_image(a->p, x, y, size, size, pixels); return; }
-    y2_fill(a->p, x, y, size, size, FAINT);
+    y2_fill(a->p, x, y, size, size, look->faint);
     y2_text_sized(a->p, x + (size - y2_text_width("♪", note)) / 2, y + (size - y2_line_height(note)) / 2, "♪", y2_style.dim, note);
 }

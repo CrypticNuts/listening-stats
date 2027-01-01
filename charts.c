@@ -56,7 +56,7 @@ static void draw_columns(const app *a, const columns *c, int chosen) {
     int step = line_step(most), lines = (int)((most + step - 1) / step);
     for (int i = 0; i <= lines; i++) {
         int y = bottom - high * i / lines;
-        y2_fill(a->p, LEFT, y, right - LEFT, 1, FAINT);
+        y2_fill(a->p, LEFT, y, right - LEFT, 1, look->faint);
         line_text(i * step, text, sizeof(text));
         if (i) right_text(a, LEFT - 8, y - 10, text, y2_style.dim, Y2_SMALL);
     }
@@ -64,7 +64,7 @@ static void draw_columns(const app *a, const columns *c, int chosen) {
     int every = (y2_text_width(c->count > 7 && !c->months ? "00" : "Mmm", Y2_SMALL) + 9 + slot) / slot;
     for (int i = 0; i < c->count; i++) {
         int x = LEFT + i * slot + (slot - wide) / 2, h = (int)(c->seconds[i] * high / ((int64_t)lines * step));
-        if (c->seconds[i]) draw_column(a, x, bottom, wide, h < 2 ? 2 : h, i == chosen ? y2_style.accent : QUIET);
+        if (c->seconds[i]) draw_column(a, x, bottom, wide, h < 2 ? 2 : h, i == chosen ? look->strong : look->bar);
         if (i == chosen) y2_fill(a->p, x, bottom + 3, wide, 3, y2_style.text);
         column_name(c, i, false, text, sizeof(text));
         int middle = LEFT + i * slot + slot / 2 - y2_text_width(text, Y2_SMALL) / 2;
@@ -72,7 +72,7 @@ static void draw_columns(const app *a, const columns *c, int chosen) {
     }
     column_name(c, chosen, true, name, sizeof(name));
     time_text(c->seconds[chosen], text, sizeof(text));
-    y2_text(a->p, EDGE, READING, text, y2_style.accent);
+    strong_text(a, EDGE, READING, text, look->strong, Y2_NORMAL);
     snprintf(text, sizeof(text), "%s, %d %s", name, c->plays[chosen], c->plays[chosen] == 1 ? "play" : "plays");
     right_text(a, right, READING + 9, text, y2_style.dim, Y2_SMALL);
 }
@@ -112,8 +112,7 @@ static week count_week(const app *a) {
 }
 
 static uint32_t shade(int plays, int most) {
-    static const uint32_t steps[] = {0x1b2228, 0x1f4a4a, 0x2f7f7a, 0x40aba1, 0x7fe8dc};
-    return steps[plays ? 1 + (plays * 4 - 1) / most : 0];
+    return look->heat[plays ? 1 + (plays * 4 - 1) / most : 0];
 }
 
 static void draw_week(const app *a, const week *w, int chosen) {
@@ -131,7 +130,7 @@ static void draw_week(const app *a, const week *w, int chosen) {
         y2_text_sized(a->p, LEFT + hour * cell, top + 7 * row + 10, text, y2_style.dim, Y2_SMALL);
     }
     snprintf(text, sizeof(text), "%d:00 to %d:00", chosen, chosen + 1);
-    y2_text(a->p, EDGE, READING, text, y2_style.accent);
+    strong_text(a, EDGE, READING, text, look->strong, Y2_NORMAL);
     snprintf(text, sizeof(text), "%d %s", w->by_hour[chosen], w->by_hour[chosen] == 1 ? "play" : "plays");
     right_text(a, y2_width(a->p) - EDGE, READING + 9, text, y2_style.dim, Y2_SMALL);
     snprintf(text, sizeof(text), "Most: %s %d:00", days[w->day], w->hour);

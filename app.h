@@ -3,6 +3,7 @@
 #define APP_H
 #include "covers.h"
 #include "library.h"
+#include "themes.h"
 
 typedef struct {
     y2_program *p;
@@ -12,6 +13,7 @@ typedef struct {
     int zone;                        /* seconds from UTC; an app isn't told, so the owner is asked once */
     bool zone_known;
     int period;                      /* in periods[] */
+    int theme;                       /* in themes.c */
     covers covers;
 } app;
 
@@ -34,11 +36,12 @@ void ago_text(int64_t seconds, char *text, size_t size);          /* "5 min ago"
 /* ---- draw.c ---- */
 #define EDGE 20
 #define TOP 54                       /* where a page's content begins */
-#define FAINT 0x2a323a
-#define QUIET 0x2c6f6c               /* a bar that isn't chosen */
 int width_of(const app *);                                        /* between the edges */
 int cut_text(const app *, int x, int y, const char *text, int width, uint32_t colour, y2_size);   /* x after it */
 void right_text(const app *, int right, int y, const char *text, uint32_t colour, y2_size);
+/* Numbers and names that stand out: as y2_text_sized, in the letters of the theme. */
+int strong_text(const app *, int x, int y, const char *text, uint32_t colour, y2_size);
+void draw_chosen(const app *, int y, int h, uint32_t colour);     /* behind a chosen row */
 void draw_page(const app *, const char *title, bool has_period);
 void draw_empty(const app *, const char *text);
 void draw_rail(const app *, int first, int shown, int count);
@@ -52,6 +55,9 @@ void covers_forget(app *);
 bool cover_missing(const app *, const play *, bool large);        /* there may be one that isn't read yet */
 void cover_read(app *, const play *, bool large);
 void draw_cover(const app *, int x, int y, const play *, bool large);
+
+/* ---- menu.c: as y2_menu, in the look of the theme ---- */
+int menu_page(app *, const char *title, const y2_item *items, int count, int start);
 
 /* ---- The pages. Each returns false when the app has to end. ---- */
 bool home_page(app *);                                            /* home.c */

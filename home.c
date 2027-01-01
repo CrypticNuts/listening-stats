@@ -45,13 +45,13 @@ static void count(const app *a, numbers *n) {
 
 static void draw(const app *a, const numbers *n, int at, int first) {
     draw_page(a, "Listening Stats", true);
-    y2_text_sized(a->p, EDGE, 48, n->time, y2_style.accent, Y2_LARGE);
+    strong_text(a, EDGE, look->cut_out ? 51 : 48, n->time, look->strong, Y2_LARGE);
     y2_text_sized(a->p, EDGE, 104, n->counts, y2_style.dim, Y2_SMALL);
     for (int i = first; i < ROWS && i < first + SHOWN; i++) {
         int y = LIST + (i - first) * ROW, right = y2_width(a->p) - EDGE;
         uint32_t ink = i == at ? y2_style.on_accent : y2_style.text, quiet = i == at ? y2_style.on_accent : y2_style.dim;
-        if (i == at) y2_fill(a->p, EDGE - 10, y, width_of(a) + 20, ROW - 2, y2_style.accent);
-        int end = y2_text(a->p, EDGE, y + 4, names[i], ink) + 16, room = right - end;
+        if (i == at) draw_chosen(a, y, ROW - 2, y2_style.accent);
+        int end = strong_text(a, EDGE, y + 4, names[i], ink, Y2_NORMAL) + 16, room = right - end;
         int wide = y2_text_width(n->notes[i], Y2_SMALL);
         cut_text(a, wide < room ? right - wide : end, y + 12, n->notes[i], room, quiet, Y2_SMALL);
     }

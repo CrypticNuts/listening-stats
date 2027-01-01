@@ -1,5 +1,6 @@
 /* Listening Stats: what was played on this player, from the log Reborn writes. SPDX-License-Identifier: MIT */
 #include "app.h"
+#include "cutout.h"
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,6 +38,7 @@ int main(void) {
     static app a;                                                 /* with a cover in it, large for the stack */
     a = (app){.p = y2_open(), .now = time(NULL)};
     if (!a.p) return 1;
+    cutout_open();
     bool known = settings_load(&a);
     int error = load_plays(&a);
     if (error) explain(&a, error);
@@ -49,6 +51,7 @@ int main(void) {
     history_free(&a.plays);
     library_free(&a.songs);
     free(a.covers.all);
+    cutout_close();
     y2_close(a.p);
     return 0;
 }

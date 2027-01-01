@@ -18,6 +18,9 @@ bool settings_load(app *a) {
     char *text = y2_load(a->p, "settings", NULL);
     y2_json *all = text ? y2_json_read(text) : NULL;
     int64_t zone = y2_json_number(all, "zone"), which = y2_json_number(all, "period");
+    a->theme = (int)y2_json_number(all, "theme");                 /* 0 in settings from before there were any */
+    if (a->theme < 0 || a->theme >= theme_count()) a->theme = 0;
+    theme_use(a->theme);
     a->zone_known = all && zone >= -12 * 3600 && zone <= 14 * 3600;
     a->zone = a->zone_known ? (int)zone : 0;
     a->period = all && which >= 0 && which < PERIODS ? (int)which : 1;
@@ -26,8 +29,8 @@ bool settings_load(app *a) {
     return a->zone_known;
 }
 void settings_save(app *a) {
-    char text[64];
-    int size = snprintf(text, sizeof(text), "{\"zone\":%d,\"period\":%d}", a->zone, a->period);
+    char text[80];
+    int size = snprintf(text, sizeof(text), "{\"zone\":%d,\"period\":%d,\"theme\":%d}", a->zone, a->period, a->theme);
     y2_save(a->p, "settings", text, (size_t)size);
 }
 

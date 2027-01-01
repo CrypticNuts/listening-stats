@@ -31,7 +31,7 @@ bool time_page(app *a) {
         items[i] = (y2_item){times[i], notes[i]};
         if (a->zone_known && zone == a->zone) start = i;
     }
-    int chosen = y2_menu(a->p, "What time is it now?", items, ZONES, start);
+    int chosen = menu_page(a, "What time is it now?", items, ZONES, start);
     if (chosen == Y2_MUST_END) return false;
     if (chosen == Y2_WENT_BACK) return a->zone_known;             /* the first time, there's nothing to go back to */
     a->zone = zones[chosen] * 900;
@@ -50,17 +50,22 @@ bool settings_page(app *a) {
     for (int at = 0;;) {
         char time[8];
         clock_text(a, a->zone, time, sizeof(time));
-        const y2_item items[] = {{"Time", time}, {"Read All Songs Again", NULL}, {"About", NULL}};
-        at = y2_menu(a->p, "Settings", items, 3, at);
+        const y2_item items[] = {{"Time", time}, {"Theme", look->name}, {"Read All Songs Again", NULL}, {"About", NULL}};
+        at = menu_page(a, "Settings", items, 4, at);
         if (at == Y2_MUST_END) return false;
         if (at == Y2_WENT_BACK) return true;
         if (at == 0 && !time_page(a)) return false;
-        if (at == 1) {
+        if (at == 1) {                                            /* the next one, to see at once */
+            a->theme = (a->theme + 1) % theme_count();
+            theme_use(a->theme);
+            settings_save(a);
+        }
+        if (at == 2) {
             int stopped = library_read(a->p, &a->songs, &a->plays, true);
             if (stopped == Y2_MUST_END) return false;
             if (!stopped) covers_forget(a);
         }
-        if (at == 2 && y2_message(a->p, "About",
+        if (at == 3 && y2_message(a->p, "About",
                                   "A song counts once you heard half of it, or 4 minutes. Songs you skip before that don't.\n \n"
                                   "Times are those of whole songs, so they are a little too long where you skipped the end.\n \n"
                                   "Corrected the tags of your songs? Choose Read All Songs Again in Settings.\n \n"

@@ -8,6 +8,10 @@ An app for music players with Y2Linux and Reborn: listening time, top songs, art
 what you haven't played yet, for 7 days, 30 days, 12 months or all time.
 Songs and albums show the cover inside the song file (FLAC and MP3).
 
+**Themes:** choose one in the app under **Settings > Theme**. Select goes to the next one.
+
+![The Ransom Note theme, with made-up plays](pictures/ransom-note.png)
+
 It reads the play log Reborn writes once you switch on **Settings > Music & Storage > Last.fm > Also Write .scrobbler.log**
 (no account needed), and for genres the tags of your FLAC and MP3 files. Songs in other formats count, but have no genre here.
 Nothing leaves the player.
@@ -18,7 +22,7 @@ Nothing leaves the player.
 
 You need Y2Linux Beta 9.3.80 or later.
 
-1. Download `listening-stats-2.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
+1. Download `listening-stats-3.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
 2. Connect the player to your computer and copy the **Apps** folder to Internal Storage, or to the SD card. If there is one already,
    copy the `listening-stats` folder into it, so that you have `Apps/listening-stats/manifest.json`.
 3. On the player, switch on **Settings > Music & Storage > Last.fm > Also Write .scrobbler.log**. Only plays from then on count.
@@ -38,3 +42,9 @@ With the [Y2Linux SDK](https://github.com/SchulzCode/Y2Linux/blob/main/docs/deve
 
 `tests/sample_log.py` makes up a log from your music. `tests/count.c.txt` and `tests/count_again.py` count the same log in two ways;
 their output has to be the same.
+
+## Thanks
+
+The Ransom Note theme is inspired by the Redline theme of [Mothtune-P5](https://github.com/LKaaby/mothtune-P5/tree/redline-theme). Its
+drawing code is this app's own. Its letters are [Anton](https://github.com/googlefonts/AntonFont), under the
+[SIL Open Font License](assets/Anton-OFL.txt).

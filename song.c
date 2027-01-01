@@ -1,5 +1,6 @@
 /* One song, over all time. SPDX-License-Identifier: MIT */
 #include "app.h"
+#include "cutout.h"
 #include <stdio.h>
 #include <strings.h>
 
@@ -33,17 +34,18 @@ static void draw_fact(const app *a, int row, const char *name, const char *value
     int y = TOP + COVER_LARGE + 14 + row * ROW;
     y2_text_sized(a->p, EDGE, y + 11, name, y2_style.dim, Y2_SMALL);
     right_text(a, y2_width(a->p) - EDGE, y + 3, value, y2_style.text, Y2_NORMAL);
-    y2_fill(a->p, EDGE, y + ROW - 2, width_of(a), 1, FAINT);
+    y2_fill(a->p, EDGE, y + ROW - 2, width_of(a), 1, look->faint);
 }
 
 static void draw(const app *a, const play *p, const history_of_song *h) {
     char text[48];
     draw_page(a, p->title, false);
     draw_cover(a, EDGE, TOP + 4, p, true);
+    if (look->cut_out) cutout_photo(a->p, EDGE, TOP + 4, COVER_LARGE);
     cut_text(a, RIGHT, TOP + 2, p->artist, y2_width(a->p) - EDGE - RIGHT, y2_style.text, Y2_NORMAL);
     draw_album(a, TOP + 40, p->album);
     snprintf(text, sizeof(text), "%d %s", h->plays, h->plays == 1 ? "play" : "plays");
-    y2_text_sized(a->p, RIGHT, TOP + 4 + COVER_LARGE - y2_line_height(Y2_LARGE), text, y2_style.accent, Y2_LARGE);
+    strong_text(a, RIGHT, TOP + 4 + COVER_LARGE - y2_line_height(Y2_LARGE), text, look->strong, Y2_LARGE);
     time_text(h->seconds, text, sizeof(text));
     draw_fact(a, 0, "Time in all", text);
     day_text(day_of(h->first->at, a->zone), "%-d %b %Y", text, sizeof(text));
