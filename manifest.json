@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "listening-stats",
+  "name": "Listening Stats",
+  "version": "2",
+  "api": 2,
+  "role": "app",
+  "exec": "listening-stats",
+  "description": "Your top songs, artists and genres, and when you listen, from the player's own play log. Nothing leaves the player.",
+  "permissions": ["files"]
+}

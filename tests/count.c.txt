@@ -1,0 +1,38 @@
+/* Prints what the app counts in a log, to compare with tests/count_again.py: count LOG ZONE TODAY.
+ * Named .txt because y2app compiles every .c file into the app: gcc -x c tests/count.c.txt plays.c */
+#define _GNU_SOURCE
+#include "../plays.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+static void print_rank(const char *what, span plays, rank_by by) {
+    ranked *all;
+    int count = rank_plays(plays, by, &all);
+    for (int i = 0; i < count; i++) printf("%s\t%s\t%s\t%d\t%lld\n", what, all[i].name, all[i].artist, all[i].plays, (long long)all[i].seconds);
+    free(all);
+}
+int main(int argc, char **argv) {
+    if (argc != 4) return 2;
+    FILE *file = fopen(argv[1], "rb");
+    char *text = NULL;
+    size_t room = 0;
+    history h;
+    int zone = atoi(argv[2]), today = atoi(argv[3]), longest, now;
+    if (!file || getdelim(&text, &room, 0, file) < 0 || !history_read(&h, text)) return 1;
+    fclose(file);
+    for (int i = 0; i < PERIODS; i++) {
+        int first = periods[i].days ? today - periods[i].days + 1 : day_of(h.all[0].at, zone);
+        span plays = history_days(&h, first, today, zone);
+        printf("period\t%s\t%d\t%lld\n", periods[i].name, plays.count, (long long)seconds_of(plays));
+        print_rank("song", plays, BY_SONG);
+        print_rank("artist", plays, BY_ARTIST);
+        print_rank("album", plays, BY_ALBUM);
+    }
+    for (int i = 0; i < h.count; i++) {
+        int day = day_of(h.all[i].at, zone);
+        printf("play\t%d\t%d\t%d\t%d\n", day, weekday_of(day), hour_of(h.all[i].at, zone), month_of(day));
+    }
+    streaks_of((span){h.all, h.count}, today, zone, &longest, &now);
+    printf("streaks\t%d\t%d\n", longest, now);
+    history_free(&h);
+}

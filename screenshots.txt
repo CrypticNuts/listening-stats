@@ -1,0 +1,76 @@
+wait 700
+shot 01-time
+wheel 1
+select
+wait 400
+shot 02-home
+select
+wait 300
+shot 03-time-listened
+back
+wait 200
+wheel 1
+select
+wait 300
+shot 04-when
+back
+wait 200
+wheel 1
+select
+wait 2000
+shot 05-songs
+select
+wait 2000
+shot 06-song
+back
+wait 200
+back
+wait 200
+wheel 1
+select
+wait 300
+wheel 1
+wait 100
+shot 07-artists
+select
+wait 2000
+shot 08-artist
+back
+wait 200
+back
+wait 200
+wheel 1
+select
+wait 2000
+shot 09-albums
+back
+wait 200
+wheel 1
+select
+wait 2500
+shot 10-genres
+back
+wait 200
+wheel 1
+select
+wait 2000
+shot 11-recent
+back
+wait 200
+wheel 1
+select
+wait 300
+shot 12-records
+back
+wait 200
+wheel 1
+select
+wait 300
+shot 13-library
+back
+wait 200
+wheel 1
+select
+wait 300
+shot 14-settings
+end
