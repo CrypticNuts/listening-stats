@@ -1,5 +1,6 @@
 /* Prints what the app counts, to compare with tests/count_again.py: count HISTORY LOG TODAY. HISTORY is a file as the player
- * hands it over, LOG an old .scrobbler.log or - for none. Named .txt because y2app compiles every .c file into the app:
+ * hands it over, LOG an old .scrobbler.log or - for none, TODAY a day since 1970: plays after the day that follows it are
+ * left out. Named .txt because y2app compiles every .c file into the app:
  * gcc -I SDK/c -x c tests/count.c.txt history.c plays.c SDK/c/y2listening.c -o count */
 #define _GNU_SOURCE
 #include "../plays.h"
@@ -33,7 +34,7 @@ int main(int argc, char **argv) {
     if (file) fclose(file);
     handed_over = argv[1];
     y2_listening *from = y2_listening_read(NULL);
-    if (!from || !history_read(&h, from, log)) return 1;
+    if (!from || !history_read(&h, from, log, (today + 2LL) * 86400)) return 1;
     printf("heard\t%d\n", songs_heard(&h));
     for (int i = 0; i < PERIODS && h.count; i++) {
         int first = periods[i].days ? today - periods[i].days + 1 : day_of(h.all[0].at);

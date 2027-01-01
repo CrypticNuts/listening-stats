@@ -12,6 +12,8 @@ Songs and albums show the cover inside the song file (FLAC and MP3).
 
 ![The Ransom Note theme, with made-up plays](pictures/ransom-note.png)
 
+![The Ruins theme, with made-up plays](pictures/ruins.png)
+
 It reads the listening history Reborn keeps by itself, so there is nothing to set up. A song counts once you heard half of it, or
 4 minutes, and the times are what you really heard. Nothing leaves the player.
 
@@ -25,7 +27,7 @@ A play doesn't count when the player couldn't tell the date, for example with a 
 
 You need Y2Linux 1.0 Beta 10.4.10 or later.
 
-1. Download `listening-stats-5.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
+1. Download `listening-stats-6.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
 2. Connect the player to your computer and copy the **Apps** folder to Internal Storage, or to the SD card. If there is one already,
    copy the `listening-stats` folder into it, so that you have `Apps/listening-stats/manifest.json`.
 3. Hold **Back** on Home, choose **Listening Stats**, then **Install**.
@@ -52,3 +54,6 @@ ways; their output has to be the same. `tests/damaged.c.txt` reads covers from s
 The Ransom Note theme is inspired by the Redline theme of [Mothtune-P5](https://github.com/LKaaby/mothtune-P5/tree/redline-theme). Its
 drawing code is this app's own. Its letters are [Anton](https://github.com/googlefonts/AntonFont), under the
 [SIL Open Font License](assets/Anton-OFL.txt).
+
+The letters of the Ruins theme are [Iosevka](https://github.com/be5invis/Iosevka), under the
+[SIL Open Font License](assets/Iosevka-OFL.txt).

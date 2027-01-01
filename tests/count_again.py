@@ -2,7 +2,7 @@
 """The same numbers as tests/count.c.txt, counted another way: count_again.py HISTORY LOG TODAY"""
 import collections, datetime as dt, sys
 history, log, today = sys.argv[1], sys.argv[2], int(sys.argv[3])
-EPOCH, KNOWN = dt.datetime(1970, 1, 1), 946684800
+EPOCH, KNOWN, latest = dt.datetime(1970, 1, 1), 946684800, (today + 2) * 86400
 low = lambda s: "".join(chr(ord(c) + 32) if "A" <= c <= "Z" else c for c in s).encode()
 first = lambda s: s.split(";")[0]
 Song = collections.namedtuple("Song", "title artist album album_artist genres here seconds number")
@@ -12,7 +12,7 @@ for line in open(history, encoding="utf-8", newline="\n").read().split("\n"):
     if f[0] == "y2-listening": zone = int(f[2])
     if f[0] == "song":
         songs.append(Song(f[2], first(f[1]), f[3], first(f[4] or f[1]), f[5], f[6] != "", int(f[8]), len(songs)))
-    if f[0] == "play" and int(f[2]) >= KNOWN:
+    if f[0] == "play" and KNOWN <= int(f[2]) <= latest:
         song, at, ahead, heard, end = map(int, f[1:6])
         began = min(began, at)
         if end == 1 or heard >= 240 or (songs[song].seconds and heard * 2 >= songs[song].seconds):
@@ -21,7 +21,7 @@ by_title = collections.defaultdict(list)
 for s in songs: by_title[low(s.title)].append(s)
 for line in open(log, encoding="utf-8", newline="").read().replace("\r", "\n").split("\n") if log != "-" else []:
     f = line.split("\t")
-    if line.startswith("#") or len(f) < 7 or f[5] != "L" or not f[2] or not KNOWN <= int(f[6]) <= began - 5: continue
+    if line.startswith("#") or len(f) < 7 or f[5] != "L" or not f[2] or not KNOWN <= int(f[6]) <= min(began - 5, latest): continue
     same = by_title[low(f[2])]
     match = [s for s in same if low(s.artist) == low(first(f[0]))] or [s for s in same if int(f[4]) and abs(s.seconds - int(f[4])) < 2]
     own = Song(f[2], first(f[0]), f[1], first(f[0]), "", False, int(f[4]), -1)
