@@ -136,7 +136,11 @@ static void read_id3(FILE *file, tags *t, const uint8_t head[10]) {
     uint32_t size = sevens(head + 6), at = 0;
     uint8_t *all = head[3] >= 3 && size <= 32 * TAG_MAX ? malloc(size) : NULL;    /* the cover is in it too */
     if (all) size = (uint32_t)fread(all, 1, size, file);
-    if (all && head[5] & 64 && size >= 4) at = head[3] == 4 ? sevens(all) : big(all) + 4;
+    if (all && head[5] & 64 && size >= 4) {
+        uint32_t extended = head[3] == 4 ? sevens(all) : big(all);
+        if (extended > size - 4) at = size;                       /* damaged: more than there is */
+        else at = extended + (head[3] == 4 ? 0 : 4);
+    }
     while (all && at + 10 < size && all[at]) {
         const uint8_t *frame = all + at;
         uint32_t length = head[3] == 4 ? sevens(frame + 4) : big(frame + 4);

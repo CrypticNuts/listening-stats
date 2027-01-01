@@ -22,7 +22,7 @@ Nothing leaves the player.
 
 You need Y2Linux Beta 9.3.80 or later.
 
-1. Download `listening-stats-3.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
+1. Download `listening-stats-4.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
 2. Connect the player to your computer and copy the **Apps** folder to Internal Storage, or to the SD card. If there is one already,
    copy the `listening-stats` folder into it, so that you have `Apps/listening-stats/manifest.json`.
 3. On the player, switch on **Settings > Music & Storage > Last.fm > Also Write .scrobbler.log**. Only plays from then on count.
@@ -41,7 +41,7 @@ With the [Y2Linux SDK](https://github.com/SchulzCode/Y2Linux/blob/main/docs/deve
 ## Test
 
 `tests/sample_log.py` makes up a log from your music. `tests/count.c.txt` and `tests/count_again.py` count the same log in two ways;
-their output has to be the same.
+their output has to be the same. `tests/damaged.c.txt` reads songs with every kind of damage.
 
 ## Thanks
 

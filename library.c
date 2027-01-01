@@ -8,7 +8,7 @@
 #include <strings.h>
 
 #define SAVED "songs"                           /* path, seconds, artist, title, genres; a line for each song */
-enum { DEEPEST = 12, SONG_MAX = 1100 };
+enum { DEEPEST = 12 };
 
 typedef struct { char **all; int count, room; } paths;
 
@@ -23,14 +23,24 @@ static bool is_other(const char *folder) {
     return !strcasecmp(folder, "Audiobooks") || !strcasecmp(folder, "Podcasts") || !strcasecmp(folder, "Apps");
 }
 
-static void find_songs(y2_program *p, paths *to, const char *folder, int depth) {
-    y2_entry *entries;
-    int count = y2_list(p, folder, &entries);
-    for (int i = 0; i < count; i++) {
+/* 0, or what the owner wants instead of waiting. */
+static int asked_to_stop(y2_program *p) {
+    for (y2_event e; (e = y2_wait(p, 0)).kind != Y2_NOTHING;) {
+        if (e.kind == Y2_END) return Y2_MUST_END;
+        if (e.kind == Y2_RELEASED && e.button == Y2_BACK) return Y2_WENT_BACK;
+    }
+    return 0;
+}
+
+/* 0, or what asked_to_stop() said before one of the folders. */
+static int find_songs(y2_program *p, paths *to, const char *folder, int depth) {
+    y2_entry *entries = NULL;
+    int stopped = asked_to_stop(p), count = stopped ? 0 : y2_list(p, folder, &entries);
+    for (int i = 0; i < count && !stopped; i++) {
         char *path;
         if (strpbrk(entries[i].name, "\t\n") || asprintf(&path, "%s/%s", folder, entries[i].name) < 0) continue;
         if (entries[i].folder) {
-            if (depth < DEEPEST && !(depth == 0 && is_other(entries[i].name))) find_songs(p, to, path, depth + 1);
+            if (depth < DEEPEST && !(depth == 0 && is_other(entries[i].name))) stopped = find_songs(p, to, path, depth + 1);
         } else if (is_song(entries[i].name)) {
             if (to->count == to->room) {
                 char **more = realloc(to->all, (size_t)(to->room = to->room * 2 + 64) * sizeof(char *));
@@ -42,7 +52,8 @@ static void find_songs(y2_program *p, paths *to, const char *folder, int depth) 
         }
         free(path);
     }
-    if (count >= 0) free(entries);
+    free(entries);
+    return stopped;
 }
 
 static int by_title(const void *a, const void *b) { return strcasecmp(((const song *)a)->title, ((const song *)b)->title); }
@@ -103,15 +114,6 @@ static void write_new(y2_program *p, const char *path, FILE *out) {
     fprintf(out, "%s\t%d\t%s\t%s\t%s\n", path, t.seconds, t.artist, t.title, t.genres);
 }
 
-/* 0, or what the owner wants instead of waiting. */
-static int asked_to_stop(y2_program *p) {
-    for (y2_event e; (e = y2_wait(p, 0)).kind != Y2_NOTHING;) {
-        if (e.kind == Y2_END) return Y2_MUST_END;
-        if (e.kind == Y2_RELEASED && e.button == Y2_BACK) return Y2_WENT_BACK;
-    }
-    return 0;
-}
-
 /* What was saved of a song that the plays know by another artist may be out of date: forget it. */
 static void forget_doubtful(library *old, const history *plays) {
     int kept = 0;
@@ -153,12 +155,12 @@ int library_read(y2_program *p, library *l, history *plays, bool afresh) {
     char *saved = afresh ? NULL : y2_load(p, SAVED, NULL), *text = NULL;
     size_t size = 0;
     y2_working(p, "Looking for songs …", -1);
-    find_songs(p, &found, "internal", 0);
-    find_songs(p, &found, "sd", 0);
+    int stopped = find_songs(p, &found, "internal", 0);
+    if (!stopped) stopped = find_songs(p, &found, "sd", 0);
     if (saved) take_text(&old, saved);
     if (old.count) forget_doubtful(&old, plays);
-    FILE *out = open_memstream(&text, &size);
-    int stopped = out ? write_songs(p, &found, &old, out) : Y2_WENT_BACK;
+    FILE *out = stopped ? NULL : open_memstream(&text, &size);
+    if (!stopped) stopped = out ? write_songs(p, &found, &old, out) : Y2_WENT_BACK;
     if (out && fclose(out)) stopped = Y2_WENT_BACK;
     for (int i = 0; i < found.count; i++) free(found.all[i]);
     free(found.all);
