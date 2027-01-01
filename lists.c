@@ -2,12 +2,8 @@
 #include "app.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <strings.h>
 
 enum { ROW = 60, SHOWN = 5 };
-
-/* Only what belongs to one artist, album or genre; `name` NULL: everything. */
-typedef struct { rank_by by; const char *name, *artist; } part;
 
 typedef struct {
     const char *name, *value;
@@ -41,28 +37,6 @@ static did next_or_cover(app *a, int *at, int count, bool has_period, const play
 
 static int first_shown(int at, int first) { return at < first ? at : at >= first + SHOWN ? at - SHOWN + 1 : first; }
 
-static bool belongs(const app *a, const play *p, const part *to) {
-    if (to->by == BY_ARTIST) return !strcasecmp(p->artist, to->name);
-    if (to->by == BY_ALBUM) return !strcasecmp(p->album, to->name) && !strcasecmp(p->artist, to->artist);
-    const song *s = library_find(&a->songs, p);
-    return s && song_has_genre(s, to->name);
-}
-
-static int rank_part(const app *a, rank_by by, const part *only, ranked **out) {
-    span plays = plays_now(a);
-    if (by == BY_GENRE) return rank_genres(&a->songs, plays, out);
-    if (!only) return rank_plays(plays, by, out);
-    entry *entries = malloc((size_t)(plays.count + 1) * sizeof(entry));
-    int count = 0;
-    *out = NULL;
-    if (!entries) return 0;
-    for (const play *p = plays.all; p < plays.all + plays.count; p++)
-        if (belongs(a, p, only)) entries[count++] = (entry){p->title, p->artist, p};
-    count = rank_entries(entries, count, out);
-    free(entries);
-    return count;
-}
-
 /* Artists and genres have no covers. */
 static bool has_cover(rank_by by) { return by == BY_SONG || by == BY_ALBUM; }
 
@@ -85,7 +59,7 @@ static void draw_ranking(const app *a, const char *title, rank_by by, const rank
 
 static bool part_page(app *a, const char *title, rank_by by, const part *only) {
     ranked *all;
-    int count = rank_part(a, by, only, &all);
+    int count = rank_plays(plays_now(a), by, only, &all);
     bool stays = true;
     for (int at = 0, first = 0;;) {
         first = first_shown(at, first);
@@ -104,18 +78,14 @@ static bool part_page(app *a, const char *title, rank_by by, const part *only) {
         }
         if (what != DID_PERIOD && what != DID_SELECT) continue;
         free(all);
-        count = rank_part(a, by, only, &all);
+        count = rank_plays(plays_now(a), by, only, &all);
         at = first = 0;
     }
     free(all);
     return stays;
 }
 
-bool ranking_page(app *a, const char *title, rank_by by) {
-    bool there = true;
-    if (by == BY_GENRE && !need_songs(a, &there)) return false;
-    return there ? part_page(a, title, by, NULL) : true;
-}
+bool ranking_page(app *a, const char *title, rank_by by) { return part_page(a, title, by, NULL); }
 
 bool recent_page(app *a) {
     int count = a->plays.count;
@@ -126,10 +96,10 @@ bool recent_page(app *a) {
         for (int i = first; i < count && i < first + SHOWN; i++) {
             const play *p = &a->plays.all[count - 1 - i];
             char value[24];
-            line l = {.name = p->title, .value = value, .share = -1, .cover = p};
+            line l = {.name = p->song->title, .value = value, .share = -1, .cover = p};
             shown[i - first] = p;
             ago_text(a->now - p->at, value, sizeof(value));
-            snprintf(l.note, sizeof(l.note), "%s", p->artist);
+            snprintf(l.note, sizeof(l.note), "%s", p->song->artist);
             draw_line(a, TOP + (i - first) * ROW, &l, i == at);
         }
         draw_rail(a, first, SHOWN, count);

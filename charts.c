@@ -21,7 +21,7 @@ static columns count_columns(const app *a) {
     }
     span plays = plays_now(a);
     for (const play *p = plays.all; p < plays.all + plays.count; p++) {
-        int day = day_of(p->at, a->zone), at = (c.months ? month_of(day) : day) - c.first;
+        int day = day_of(p->at), at = (c.months ? month_of(day) : day) - c.first;
         if (at < 0 || at >= c.count) continue;
         c.seconds[at] += p->seconds;
         c.plays[at]++;
@@ -104,7 +104,7 @@ static week count_week(const app *a) {
     week w = {0};
     span plays = plays_now(a);
     for (const play *p = plays.all; p < plays.all + plays.count; p++) {
-        int day = weekday_of(day_of(p->at, a->zone)), hour = hour_of(p->at, a->zone);
+        int day = weekday_of(day_of(p->at)), hour = hour_of(p->at);
         w.by_hour[hour]++;
         if (++w.plays[day][hour] > w.most) { w.most = w.plays[day][hour]; w.day = day; w.hour = hour; }
     }

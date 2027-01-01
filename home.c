@@ -12,7 +12,7 @@ typedef struct { char time[24], counts[120], notes[ROWS][64]; } numbers;
 
 static int top_of(span plays, rank_by by, char note[64]) {
     ranked *all;
-    int count = rank_plays(plays, by, &all);
+    int count = rank_plays(plays, by, NULL, &all);
     snprintf(note, 64, "%.63s", count ? all[0].name : "");
     free(all);
     return count;
@@ -22,8 +22,8 @@ static int top_of(span plays, rank_by by, char note[64]) {
 static void compare(const app *a, int64_t seconds, char *text, size_t size) {
     int days = periods[a->period].days, first = first_day(a);
     *text = 0;
-    if (!days || day_of(a->plays.all[0].at, a->zone) > first - days) return;
-    int64_t before = seconds_of(history_days(&a->plays, first - days, first - 1, a->zone));
+    if (!days || day_of(a->plays.all[0].at) > first - days) return;
+    int64_t before = seconds_of(history_days(&a->plays, first - days, first - 1));
     int change = before ? (int)((seconds - before) * 100 / before) : 0;
     if (change) snprintf(text, size, ", %d%% %s than before", abs(change), change > 0 ? "more" : "less");
 }
@@ -36,7 +36,8 @@ static void count(const app *a, numbers *n) {
     int songs = top_of(plays, BY_SONG, n->notes[SONGS]);
     top_of(plays, BY_ARTIST, n->notes[ARTISTS]);
     top_of(plays, BY_ALBUM, n->notes[ALBUMS]);
-    snprintf(n->notes[RECENT], sizeof(n->notes[RECENT]), "%.63s", a->plays.all[a->plays.count - 1].title);
+    top_of(plays, BY_GENRE, n->notes[GENRES]);
+    snprintf(n->notes[RECENT], sizeof(n->notes[RECENT]), "%.63s", a->plays.all[a->plays.count - 1].song->title);
     compare(a, seconds, change, sizeof(change));
     time_text(seconds, n->time, sizeof(n->time));
     snprintf(n->counts, sizeof(n->counts), "%d %s of %d %s%s", plays.count, plays.count == 1 ? "play" : "plays",

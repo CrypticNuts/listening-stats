@@ -29,10 +29,8 @@ static int file_of(const char *bytes, size_t size) {
     if (fd < 0 || write(fd, bytes, size) != (ssize_t)size || lseek(fd, 0, SEEK_SET)) { perror("memfd"); exit(1); }
     return fd;
 }
-static void read_both(const char *bytes, size_t size) {
-    tags t;
+static void read_cover(const char *bytes, size_t size) {
     size_t length;
-    tags_read(file_of(bytes, size), &t);
     free(tags_cover(file_of(bytes, size), &length));
 }
 /* `number` over the bytes at `at`, with its high or its low byte first. */
@@ -40,15 +38,12 @@ static void read_with(const char *bytes, size_t size, size_t at, uint32_t number
     char damaged[256];
     memcpy(damaged, bytes, size);
     for (size_t i = 0; i < 4 && at + i < size; i++) damaged[at + i] = (char)(number >> (high_first ? 24 - 8 * i : 8 * i));
-    read_both(damaged, size);
+    read_cover(damaged, size);
 }
 static bool reads_whole(const char *bytes, size_t size, bool has_cover) {
-    tags t;
     size_t length = 0;
-    tags_read(file_of(bytes, size), &t);
     char *cover = tags_cover(file_of(bytes, size), &length);
-    bool right = !strcmp(t.artist, "Artist") && !strcmp(t.title, "Title") && !strcmp(t.genres, "Rock")
-                 && (has_cover ? cover && length == 7 && !memcmp(cover, "PICTURE", 7) : !cover);
+    bool right = has_cover ? cover && length == 7 && !memcmp(cover, "PICTURE", 7) : !cover;
     free(cover);
     return right;
 }
@@ -60,13 +55,13 @@ int main(void) {
         printf("%s: ", songs[s].name);
         fflush(stdout);
         if (!reads_whole(bytes, size, songs[s].cover)) { puts("the whole file is read wrong"); return 1; }
-        for (size_t end = 0; end < size; end++) read_both(bytes, end);
+        for (size_t end = 0; end < size; end++) read_cover(bytes, end);
         for (size_t at = 0; at < size; at++) {
             for (int value = 0; value < 256; value++) {
                 char damaged[256];
                 memcpy(damaged, bytes, size);
                 damaged[at] = (char)value;
-                read_both(damaged, size);
+                read_cover(damaged, size);
             }
             /* The largest numbers are the ones a sum can wrap around with. */
             for (uint32_t less = 0; less < 32; less++) {

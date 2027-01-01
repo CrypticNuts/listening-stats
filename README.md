@@ -2,7 +2,7 @@
 
 # Listening Stats
 
-![All 14 screens of Listening Stats, with made-up plays](pictures/preview.png)
+![All 13 screens of Listening Stats, with made-up plays](pictures/preview.png)
 
 An app for music players with Y2Linux and Reborn: listening time, top songs, artists, albums and genres, when you listen, streaks and
 what you haven't played yet, for 7 days, 30 days, 12 months or all time.
@@ -12,27 +12,31 @@ Songs and albums show the cover inside the song file (FLAC and MP3).
 
 ![The Ransom Note theme, with made-up plays](pictures/ransom-note.png)
 
-It reads the play log Reborn writes once you switch on **Settings > Music & Storage > Last.fm > Also Write .scrobbler.log**
-(no account needed), and for genres the tags of your FLAC and MP3 files. Songs in other formats count, but have no genre here.
-Nothing leaves the player.
+It reads the listening history Reborn keeps by itself, so there is nothing to set up. A song counts once you heard half of it, or
+4 minutes, and the times are what you really heard. Nothing leaves the player.
+
+Reborn has this history since Beta 10.4. If you had **Also Write .scrobbler.log** on before that, the plays from that time count too.
+
+A play doesn't count when the player couldn't tell the date, for example with a new battery before it was on Wi-Fi.
 
 **Buttons:** the wheel moves, Select opens, Back goes back, Previous and Next change the period.
 
 ## Install
 
-You need Y2Linux Beta 9.3.80 or later.
+You need Y2Linux 1.0 Beta 10.4.10 or later.
 
-1. Download `listening-stats-4.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
+1. Download `listening-stats-5.zip` from the [latest release](https://github.com/CrypticNuts/listening-stats/releases/latest) and unzip it.
 2. Connect the player to your computer and copy the **Apps** folder to Internal Storage, or to the SD card. If there is one already,
    copy the `listening-stats` folder into it, so that you have `Apps/listening-stats/manifest.json`.
-3. On the player, switch on **Settings > Music & Storage > Last.fm > Also Write .scrobbler.log**. Only plays from then on count.
-4. Hold **Back** on Home, choose **Listening Stats**, then **Install**.
+3. Hold **Back** on Home, choose **Listening Stats**, then **Install**.
 
 Music stops while an app is open. To leave the app, hold **Back** for about a second.
 
 **Update:** copy the new `listening-stats` folder over the old one, hold **Back** on Home, hold **Select** on Listening Stats and choose **Update**.
 
-After you change the tags of your songs, choose **Settings > Read All Songs Again** in the app.
+After you change the cover of a song, choose **Settings > Read Covers Again** in the app.
+
+If it says that there are no plays, switch on **Settings > Music & Storage > Listening History > Learn from What I Play** on the player.
 
 ## Build
 
@@ -40,8 +44,8 @@ With the [Y2Linux SDK](https://github.com/SchulzCode/Y2Linux/blob/main/docs/deve
 
 ## Test
 
-`tests/sample_log.py` makes up a log from your music. `tests/count.c.txt` and `tests/count_again.py` count the same log in two ways;
-their output has to be the same. `tests/damaged.c.txt` reads songs with every kind of damage.
+`tests/sample.py` makes up a history and an old log from your music. `tests/count.c.txt` and `tests/count_again.py` count them in two
+ways; their output has to be the same. `tests/damaged.c.txt` reads covers from songs with every kind of damage.
 
 ## Thanks
 

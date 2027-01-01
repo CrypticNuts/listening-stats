@@ -6,31 +6,28 @@
 #include <stdlib.h>
 #include <time.h>
 
-int today(const app *a) { return day_of(a->now, a->zone); }
+int today(const app *a) { return day_of(a->now); }
 int first_day(const app *a) {
     int days = periods[a->period].days;
     if (days) return today(a) - days + 1;
-    return a->plays.count ? day_of(a->plays.all[0].at, a->zone) : today(a);
+    return a->plays.count ? day_of(a->plays.all[0].at) : today(a);
 }
-span plays_now(const app *a) { return history_days(&a->plays, first_day(a), today(a), a->zone); }
+span plays_now(const app *a) { return history_days(&a->plays, first_day(a), today(a)); }
 
-bool settings_load(app *a) {
+void settings_load(app *a) {
     char *text = y2_load(a->p, "settings", NULL);
     y2_json *all = text ? y2_json_read(text) : NULL;
-    int64_t zone = y2_json_number(all, "zone"), which = y2_json_number(all, "period");
+    int64_t which = y2_json_number(all, "period");
     a->theme = (int)y2_json_number(all, "theme");                 /* 0 in settings from before there were any */
     if (a->theme < 0 || a->theme >= theme_count()) a->theme = 0;
     theme_use(a->theme);
-    a->zone_known = all && zone >= -12 * 3600 && zone <= 14 * 3600;
-    a->zone = a->zone_known ? (int)zone : 0;
     a->period = all && which >= 0 && which < PERIODS ? (int)which : 1;
     y2_json_free(all);
     free(text);
-    return a->zone_known;
 }
 void settings_save(app *a) {
-    char text[80];
-    int size = snprintf(text, sizeof(text), "{\"zone\":%d,\"period\":%d,\"theme\":%d}", a->zone, a->period, a->theme);
+    char text[60];
+    int size = snprintf(text, sizeof(text), "{\"period\":%d,\"theme\":%d}", a->period, a->theme);
     y2_save(a->p, "settings", text, (size_t)size);
 }
 

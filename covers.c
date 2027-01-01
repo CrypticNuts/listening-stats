@@ -8,11 +8,10 @@
 enum { KEPT = 600, DROPPED = 100 };              /* 10 KB each */
 
 /* A name for the song's file (FNV-1a), never 0; 0 when the song isn't on the player. */
-static uint64_t song_of(const app *a, const play *p) {
-    const song *s = library_find(&a->songs, p);
+static uint64_t song_of(const play *p) {
     uint64_t hash = 0xcbf29ce484222325;
-    for (const char *at = s ? s->path : ""; *at; at++) hash = (hash ^ (unsigned char)*at) * 0x100000001b3;
-    return s ? hash | 1 : 0;
+    for (const char *at = p->song->path; *at; at++) hash = (hash ^ (unsigned char)*at) * 0x100000001b3;
+    return *p->song->path ? hash | 1 : 0;
 }
 
 void covers_load(app *a) {
@@ -65,15 +64,14 @@ static void square(const uint32_t *pixels, int w, int h, uint32_t *to, int size)
 }
 
 bool cover_missing(const app *a, const play *p, bool large) {
-    uint64_t song = song_of(a, p);
+    uint64_t song = song_of(p);
     return song && (large ? a->covers.large_song != song : !find(&a->covers, song));
 }
 
 void cover_read(app *a, const play *p, bool large) {
-    const song *s = library_find(&a->songs, p);
-    uint64_t song = song_of(a, p);
+    uint64_t song = song_of(p);
     size_t size = 0;
-    int w = 0, h = 0, fd = s ? y2_open_file(a->p, s->path) : -1;
+    int w = 0, h = 0, fd = y2_open_file(a->p, p->song->path);
     char *file = fd < 0 ? NULL : tags_cover(fd, &size);
     uint32_t *pixels = file ? y2_picture(file, size, &w, &h) : NULL;
     free(file);
@@ -92,7 +90,7 @@ void cover_read(app *a, const play *p, bool large) {
 
 void draw_cover(const app *a, int x, int y, const play *p, bool large) {
     int size = large ? COVER_LARGE : COVER;
-    uint64_t song = song_of(a, p);
+    uint64_t song = song_of(p);
     const small_cover *c = large || !song ? NULL : find(&a->covers, song);
     const uint32_t *pixels = c ? c->pixels : large && song && a->covers.large_song == song ? a->covers.large : NULL;
     y2_size note = large ? Y2_LARGE : Y2_NORMAL;

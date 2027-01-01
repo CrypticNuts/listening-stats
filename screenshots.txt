@@ -1,27 +1,52 @@
 wait 700
-shot 01-time
-wheel 1
-select
-wait 400
-shot 02-home
+shot 01-home
 select
 wait 300
-shot 03-time-listened
+shot 02-time-listened
 back
 wait 200
 wheel 1
 select
 wait 300
-shot 04-when
+shot 03-when
 back
 wait 200
-wheel 1
+wheel 2
+select
+wait 300
+shot 04-artists
+back
+wait 200
+wheel 4
+select
+wait 300
+shot 05-records
+back
+wait 200
+wheel 2
+select
+wait 200
+select
+wait 200
+back
+wait 200
+wheel -9
+wait 300
+shot 06-ransom-note
+wheel 9
+select
+wait 200
+select
+wait 200
+back
+wait 200
+wheel -7
+select
+wait 2500
+shot 07-songs
 select
 wait 2000
-shot 05-songs
-select
-wait 2000
-shot 06-song
+shot 08-song
 back
 wait 200
 back
@@ -30,40 +55,32 @@ wheel 1
 select
 wait 300
 wheel 1
-wait 100
-shot 07-artists
 select
-wait 2000
-shot 08-artist
+wait 2500
+shot 09-artist
 back
 wait 200
-back
-wait 200
-wheel 1
-select
-wait 2000
-shot 09-albums
 back
 wait 200
 wheel 1
 select
 wait 2500
-shot 10-genres
-back
-wait 200
-wheel 1
-select
-wait 2000
-shot 11-recent
+shot 10-albums
 back
 wait 200
 wheel 1
 select
 wait 300
-shot 12-records
+shot 11-genres
 back
 wait 200
 wheel 1
+select
+wait 2500
+shot 12-recent
+back
+wait 200
+wheel 2
 select
 wait 300
 shot 13-library

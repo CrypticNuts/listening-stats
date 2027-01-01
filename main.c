@@ -1,55 +1,48 @@
-/* Listening Stats: what was played on this player, from the log Reborn writes. SPDX-License-Identifier: MIT */
+/* Listening Stats: what was played on this player, from Reborn's listening history. SPDX-License-Identifier: MIT */
 #include "app.h"
 #include "cutout.h"
-#include <errno.h>
-#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <time.h>
 
-#define LOG "internal/.scrobbler.log"
+#define OLD_LOG "internal/.scrobbler.log"        /* for the time before there was a history */
 
-/* 0, or why there are no plays to show, as errno. */
-static int load_plays(app *a) {
-    int fd = y2_open_file(a->p, LOG);
-    char *text = fd < 0 ? NULL : y2_read(fd, NULL);
-    if (!text) return errno;
-    if (!history_read(&a->plays, text)) return ENOMEM;
+static const char not_read[] = "Your listening history couldn't be read.\n \nClose the app and open it again.";
+static const char none_yet[] = "Play a song for half its length, or for 4 minutes, then open this app again.\n \n"
+                               "Reborn writes down what you play by itself.";
+static const char not_recording[] = "Reborn isn't writing down what you play, so new plays are missing here. Switch it on:\n \n"
+                                    "Settings > Music & Storage > Listening History > Learn from What I Play";
+
+/* NULL, or what is wrong, in words for the owner. There may be plays all the same. */
+static const char *load_plays(app *a) {
+    y2_listening *from = y2_listening_read(a->p);
+    if (!from) return not_read;
+    bool recording = from->recording;
+    int log = y2_open_file(a->p, OLD_LOG);
+    a->now = time(NULL) + from->zone;
+    if (!history_read(&a->plays, from, log < 0 ? NULL : y2_read(log, NULL))) return not_read;
+    if (!a->plays.count) return recording ? none_yet : not_recording;
     /* A player that lost the time would show everything as still to come. */
-    if (a->plays.count && a->plays.all[a->plays.count - 1].at > a->now) a->now = a->plays.all[a->plays.count - 1].at;
-    return a->plays.count ? 0 : ENOENT;
-}
-
-static void explain(app *a, int error) {
-    if (error != ENOENT) {
-        char text[200];
-        snprintf(text, sizeof(text), "The play log is there, but it couldn't be read: %s.\n \nClose the app and open it again.", strerror(error));
-        y2_message(a->p, "Can't Read the Plays", text);
-        return;
-    }
-    y2_message(a->p, "No Plays Yet",
-               "Play a song for half its length, or for 4 minutes, then open this app again.\n \n"
-               "Reborn has to write your plays down. Switch that on once:\n \n"
-               "Settings > Music & Storage > Last.fm > Also Write .scrobbler.log\n \n"
-               "You need no account.");
+    int64_t last = a->plays.all[a->plays.count - 1].at;
+    if (last > a->now) a->now = last;
+    return recording ? NULL : not_recording;
 }
 
 int main(void) {
     static app a;                                                 /* with a cover in it, large for the stack */
-    a = (app){.p = y2_open(), .now = time(NULL)};
+    a = (app){.p = y2_open()};
     if (!a.p) return 1;
     cutout_open();
-    bool known = settings_load(&a);
-    int error = load_plays(&a);
-    if (error) explain(&a, error);
-    else if (known || time_page(&a)) {
-        bool there;                                               /* without the songs the rest still works */
+    settings_load(&a);
+    y2_working(a.p, "Reading your plays …", -1);
+    const char *problem = load_plays(&a);
+    const char *title = problem == not_read ? "Can't Read the Plays" : problem == none_yet ? "No Plays Yet" : "Recording Is Off";
+    int answer = problem ? y2_message(a.p, title, problem) : 0;
+    if (a.plays.count && answer != Y2_MUST_END) {
         covers_load(&a);
-        if (need_songs(&a, &there)) home_page(&a);
+        home_page(&a);
         covers_save(&a);
     }
     history_free(&a.plays);
-    library_free(&a.songs);
     free(a.covers.all);
     cutout_close();
     y2_close(a.p);

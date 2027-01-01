@@ -1,50 +1,36 @@
-/* The plays Reborn wrote down, and what can be counted in them. SPDX-License-Identifier: MIT */
+/* What can be counted in the plays. SPDX-License-Identifier: MIT */
 #ifndef PLAYS_H
 #define PLAYS_H
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdint.h>
+#include "history.h"
 
-typedef struct {
-    int64_t at;                      /* when it began, seconds since 1970, UTC */
-    int seconds;                     /* the song's length */
-    const char *artist, *album, *title;
-    const char *logged;              /* the artist as written down; the tags may have been corrected since */
-} play;
-typedef struct { char *text; play *all; int count; } history;     /* oldest first; the strings are in `text` */
-typedef struct { const play *all; int count; } span;              /* a part of it */
+typedef struct { const play *all; int count; } span;              /* a part of the history */
 
-/* Read a log in the format AUDIOSCROBBLER/1.1. `text` ends with a 0 and belongs to the history from then on. */
-bool history_read(history *, char *text);
-void history_free(history *);
-
-/* Days since 1970 where the owner is; `zone` is that place's distance from UTC in seconds. */
-int day_of(int64_t at, int zone);
+/* Days since 1970; `at` is that of a play. */
+int day_of(int64_t at);
 int weekday_of(int day);                                          /* 0: Monday */
-int hour_of(int64_t at, int zone);
+int hour_of(int64_t at);
 int month_of(int day);                                            /* months since the year 0 */
-span history_days(const history *, int first, int last, int zone);
+span history_days(const history *, int first, int last);
 
 typedef struct { const char *name; int days; } period;            /* 0 days: everything */
 enum { PERIODS = 4 };
 extern const period periods[PERIODS];
 
 typedef enum { BY_SONG, BY_ARTIST, BY_ALBUM, BY_GENRE } rank_by;
+/* Only what belongs to one artist, album or genre. */
+typedef struct { rank_by by; const char *name, *artist; } part;
 typedef struct {
     const char *name, *artist;                                    /* `artist` of a song or an album, or "" */
     const play *first, *last;
     int plays;
     int64_t seconds;
 } ranked;
-/* One play under one name; a play has several genres. */
-typedef struct { const char *name, *artist; const play *play; } entry;
-
-/* The entries of one name added up, most played first. How many; `out` is to free(). Sorts `entries`. */
-int rank_entries(entry *entries, int count, ranked **out);
-/* Songs, artists or albums. */
-int rank_plays(span, rank_by, ranked **out);
+/* The plays added up by song, artist, album or genre, most played first; `only` NULL: all of them. How many; `out` is to free(). */
+int rank_plays(span, rank_by, const part *only, ranked **out);
 
 int64_t seconds_of(span);
 /* The longest run of days with music, and the one that still goes on. */
-void streaks_of(span, int today, int zone, int *longest, int *now);
+void streaks_of(span, int today, int *longest, int *now);
+/* How many of the songs on the player were played. */
+int songs_heard(const history *);
 #endif

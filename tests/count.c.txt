@@ -1,38 +1,55 @@
-/* Prints what the app counts in a log, to compare with tests/count_again.py: count LOG ZONE TODAY.
- * Named .txt because y2app compiles every .c file into the app: gcc -x c tests/count.c.txt plays.c */
+/* Prints what the app counts, to compare with tests/count_again.py: count HISTORY LOG TODAY. HISTORY is a file as the player
+ * hands it over, LOG an old .scrobbler.log or - for none. Named .txt because y2app compiles every .c file into the app:
+ * gcc -I SDK/c -x c tests/count.c.txt history.c plays.c SDK/c/y2listening.c -o count */
 #define _GNU_SOURCE
 #include "../plays.h"
+#include "y2internal.h"
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-static void print_rank(const char *what, span plays, rank_by by) {
+static const char *handed_over;
+int y2i_listening(y2_program *p) { (void)p; return open(handed_over, O_RDONLY); }      /* in place of the player */
+
+static void print_rank(const char *what, span plays, rank_by by, const part *only) {
     ranked *all;
-    int count = rank_plays(plays, by, &all);
+    int count = rank_plays(plays, by, only, &all);
     for (int i = 0; i < count; i++) printf("%s\t%s\t%s\t%d\t%lld\n", what, all[i].name, all[i].artist, all[i].plays, (long long)all[i].seconds);
+    if (!only && by != BY_SONG && count) {                        /* and the songs of the first */
+        const part first = {by, all[0].name, all[0].artist};
+        print_rank("of it", plays, BY_SONG, &first);
+    }
     free(all);
 }
 int main(int argc, char **argv) {
     if (argc != 4) return 2;
-    FILE *file = fopen(argv[1], "rb");
-    char *text = NULL;
+    FILE *file = strcmp(argv[2], "-") ? fopen(argv[2], "rb") : NULL;
+    char *log = NULL;
     size_t room = 0;
+    int today = atoi(argv[3]), longest, now;
     history h;
-    int zone = atoi(argv[2]), today = atoi(argv[3]), longest, now;
-    if (!file || getdelim(&text, &room, 0, file) < 0 || !history_read(&h, text)) return 1;
-    fclose(file);
-    for (int i = 0; i < PERIODS; i++) {
-        int first = periods[i].days ? today - periods[i].days + 1 : day_of(h.all[0].at, zone);
-        span plays = history_days(&h, first, today, zone);
+    if (file && getdelim(&log, &room, 0, file) < 0) return 1;
+    if (file) fclose(file);
+    handed_over = argv[1];
+    y2_listening *from = y2_listening_read(NULL);
+    if (!from || !history_read(&h, from, log)) return 1;
+    printf("heard\t%d\n", songs_heard(&h));
+    for (int i = 0; i < PERIODS && h.count; i++) {
+        int first = periods[i].days ? today - periods[i].days + 1 : day_of(h.all[0].at);
+        span plays = history_days(&h, first, today);
         printf("period\t%s\t%d\t%lld\n", periods[i].name, plays.count, (long long)seconds_of(plays));
-        print_rank("song", plays, BY_SONG);
-        print_rank("artist", plays, BY_ARTIST);
-        print_rank("album", plays, BY_ALBUM);
+        print_rank("song", plays, BY_SONG, NULL);
+        print_rank("artist", plays, BY_ARTIST, NULL);
+        print_rank("album", plays, BY_ALBUM, NULL);
+        print_rank("genre", plays, BY_GENRE, NULL);
     }
     for (int i = 0; i < h.count; i++) {
-        int day = day_of(h.all[i].at, zone);
-        printf("play\t%d\t%d\t%d\t%d\n", day, weekday_of(day), hour_of(h.all[i].at, zone), month_of(day));
+        int day = day_of(h.all[i].at);
+        printf("play\t%d\t%d\t%d\t%d\n", day, weekday_of(day), hour_of(h.all[i].at), month_of(day));
     }
-    streaks_of((span){h.all, h.count}, today, zone, &longest, &now);
+    streaks_of((span){h.all, h.count}, today, &longest, &now);
     printf("streaks\t%d\t%d\n", longest, now);
     history_free(&h);
+    return 0;
 }

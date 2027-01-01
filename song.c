@@ -11,7 +11,7 @@ typedef struct { int plays; int64_t seconds; const play *first, *last; } history
 static history_of_song count_song(const app *a, const play *p) {
     history_of_song h = {.first = p, .last = p};
     for (const play *other = a->plays.all + a->plays.count; other-- > a->plays.all;) {
-        if (strcasecmp(other->title, p->title) || strcasecmp(other->artist, p->artist)) continue;
+        if (strcasecmp(other->song->title, p->song->title) || strcasecmp(other->song->artist, p->song->artist)) continue;
         if (!h.plays++) h.last = other;
         h.first = other;
         h.seconds += other->seconds;
@@ -39,18 +39,18 @@ static void draw_fact(const app *a, int row, const char *name, const char *value
 
 static void draw(const app *a, const play *p, const history_of_song *h) {
     char text[48];
-    draw_page(a, p->title, false);
+    draw_page(a, p->song->title, false);
     draw_cover(a, EDGE, TOP + 4, p, true);
     if (look->cut_out) cutout_photo(a->p, EDGE, TOP + 4, COVER_LARGE);
-    cut_text(a, RIGHT, TOP + 2, p->artist, y2_width(a->p) - EDGE - RIGHT, y2_style.text, Y2_NORMAL);
-    draw_album(a, TOP + 40, p->album);
+    cut_text(a, RIGHT, TOP + 2, p->song->artist, y2_width(a->p) - EDGE - RIGHT, y2_style.text, Y2_NORMAL);
+    draw_album(a, TOP + 40, p->song->album);
     snprintf(text, sizeof(text), "%d %s", h->plays, h->plays == 1 ? "play" : "plays");
     strong_text(a, RIGHT, TOP + 4 + COVER_LARGE - y2_line_height(Y2_LARGE), text, look->strong, Y2_LARGE);
     time_text(h->seconds, text, sizeof(text));
     draw_fact(a, 0, "Time in all", text);
-    day_text(day_of(h->first->at, a->zone), "%-d %b %Y", text, sizeof(text));
+    day_text(day_of(h->first->at), "%-d %b %Y", text, sizeof(text));
     draw_fact(a, 1, "First played", text);
-    day_text(day_of(h->last->at, a->zone), "%-d %b %Y", text, sizeof(text));
+    day_text(day_of(h->last->at), "%-d %b %Y", text, sizeof(text));
     draw_fact(a, 2, "Last played", text);
     y2_present(a->p);
 }

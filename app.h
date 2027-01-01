@@ -2,16 +2,14 @@
 #ifndef APP_H
 #define APP_H
 #include "covers.h"
-#include "library.h"
+#include "plays.h"
 #include "themes.h"
+#include "y2ui.h"
 
 typedef struct {
     y2_program *p;
     history plays;
-    library songs;
-    int64_t now;
-    int zone;                        /* seconds from UTC; an app isn't told, so the owner is asked once */
-    bool zone_known;
+    int64_t now;                     /* by the clock where the owner is, as in a play */
     int period;                      /* in periods[] */
     int theme;                       /* in themes.c */
     covers covers;
@@ -21,7 +19,7 @@ typedef struct {
 int today(const app *);
 int first_day(const app *);                                       /* of the period */
 span plays_now(const app *);                                      /* in the period */
-bool settings_load(app *);
+void settings_load(app *);
 void settings_save(app *);
 
 typedef enum { DID_NOTHING, DID_REDRAW, DID_MOVE, DID_SELECT, DID_PERIOD, DID_BACK, DID_END } did;
@@ -61,9 +59,7 @@ int menu_page(app *, const char *title, const y2_item *items, int count, int sta
 
 /* ---- The pages. Each returns false when the app has to end. ---- */
 bool home_page(app *);                                            /* home.c */
-bool time_page(app *);                                            /* settings.c: ask for the time */
-bool settings_page(app *);
-bool need_songs(app *, bool *there);                              /* settings.c: read the library if it isn't yet */
+bool settings_page(app *);                                        /* settings.c */
 bool listened_page(app *);                                        /* charts.c */
 bool hours_page(app *);
 bool ranking_page(app *, const char *title, rank_by);             /* lists.c */
